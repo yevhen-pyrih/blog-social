@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}@{{ profile_user.username }} | Blog Social{% endblock %}
+{% block content %}
+  <h1>@{{ profile_user.username }}</h1>
+  <p>{{ profile_user.display_name }}</p>
+  {% if profile_user.bio %}
+    <p>{{ profile_user.bio }}</p>
+  {% endif %}
+  {% if user == profile_user %}
+    <p><a href="{% url 'post_create' %}">New Post</a></p>
+  {% endif %}
+  <h2>Posts</h2>
+  {% for post in posts %}
+    <article>
+      <h3><a href="{% url 'profile_post_detail' post.pk %}">{{ post.title }}</a></h3>
+      <p>{{ post.content|truncatewords:30 }}</p>
+      <small>{{ post.created_at }}</small>
+      {% if user == profile_user %}
+        <p><a href="{% url 'post_edit' post.pk %}">Edit</a></p>
+        <form method="post" action="{% url 'post_delete' post.pk %}">
+          {% csrf_token %}
+          <button type="submit" onclick="return confirm('Delete this post?')">Delete</button>
+        </form>
+      {% endif %}
+    </article>
+  {% empty %}
+    <p>No posts yet.</p>
+  {% endfor %}
+{% endblock %}

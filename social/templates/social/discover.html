@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Discover | Blog Social{% endblock %}
+{% block content %}
+  <h1>Discover</h1>
+  <nav aria-label="Post filters">
+    <button hx-get="{% url 'discover' %}?filter=recent" hx-target="#post-list" hx-push-url="true" {% if active_filter == "recent" %}aria-current="true"{% endif %}>Recent</button>
+    <button hx-get="{% url 'discover' %}?filter=oldest" hx-target="#post-list" hx-push-url="true" {% if active_filter == "oldest" %}aria-current="true"{% endif %}>Oldest</button>
+    <button hx-get="{% url 'discover' %}?filter=random" hx-target="#post-list" hx-push-url="true" {% if active_filter == "random" %}aria-current="true"{% endif %}>Random</button>
+    {% if user.is_authenticated %}
+      <button hx-get="{% url 'discover' %}?filter=mine_excluded" hx-target="#post-list" hx-push-url="true" {% if active_filter == "mine_excluded" %}aria-current="true"{% endif %}>Everyone else</button>
+    {% endif %}
+  </nav>
+  <div id="post-list">
+    {% include "social/partials/_post_list.html" %}
+  </div>
+{% endblock %}
