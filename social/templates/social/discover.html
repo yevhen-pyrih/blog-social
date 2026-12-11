@@ -11,6 +11,6 @@
     {% endif %}
   </nav>
   <div id="post-list">
-    {% include "social/partials/_post_list.html" %}
+    {% include "social/partials/_post_list.html" with posts=posts %}
   </div>
 {% endblock %}

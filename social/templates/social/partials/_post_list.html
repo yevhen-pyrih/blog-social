@@ -1,10 +1,5 @@
 {% for post in posts %}
-  <article>
-    <h2><a href="{% url 'discover_post_detail' post.pk %}">{{ post.title }}</a></h2>
-    <p>{{ post.content|truncatewords:30 }}</p>
-    <p>By <a href="{% url 'user_profile' post.user.username %}">@{{ post.user.username }}</a></p>
-    <small>{{ post.created_at }}</small>
-  </article>
+  {% include "social/partials/_post.html" with post=post  list=True %}
 {% empty %}
   <p>No posts yet.</p>
 {% endfor %}

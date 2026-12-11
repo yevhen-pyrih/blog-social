@@ -1,0 +1,54 @@
+<article>
+    {% if list %}
+      <h2><a href="{% url 'discover_post_detail' post.pk %}">{{ post.title|default:post.content|truncatechars:80 }}</a></h2>
+    {% endif %}
+
+    {% if not list %}
+      <h1>{{ post.title|default:post.content|truncatechars:80 }}</h1>
+    {% endif %}
+
+    <p>
+      <a href="{% url 'user_profile' post.user.username %}">@{{ post.user.username }}</a>
+    </p>
+
+    <p>{{ post.content|linebreaks }}</p>
+    
+    <small>Posted {{ post.created_at }}</small>
+
+    <p>{{ post.liked_by.count }} likes</p>
+
+    {% if user.is_authenticated %}
+      <form method="post" action="{% url 'post_like' post.pk %}">
+        {% csrf_token %}
+
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <input type="checkbox" name="liked_by" value="{{ user.pk }}" id="like-{{ post.pk }}" onchange="this.form.requestSubmit()" {% if user in post.liked_by.all %}checked{% endif %}>
+        <label for="like-{{ post.pk }}" hidden>Like</label>
+          {% if user in post.liked_by.all %}Liked{% else %}Like{% endif %}
+        </button>
+      </form>
+
+      <form method="post" action="{% url 'post_save' post.pk %}">
+        {% csrf_token %}
+
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <input type="checkbox" name="saved_by" value="{{ user.pk }}" id="save-{{ post.pk }}" onchange="this.form.requestSubmit()" {% if user in post.saved_by.all %}checked{% endif %}>
+        <label for="save-{{ post.pk }}" hidden>Save</label>
+          {% if user in post.saved_by.all %}Saved{% else %}Save{% endif %}
+        </button>
+      </form>
+    {% else %}
+      <a href="{% url 'login' %}">Log in to like and save</a>
+    {% endif %}
+    
+    {% if user == post.user %}
+      <p>
+        <a href="{% url 'post_edit' post.pk %}">Edit</a>
+      </p>
+      <form method="post" action="{% url 'post_delete' post.pk %}">
+        {% csrf_token %}
+        <button type="submit" onclick="return confirm('Delete this post?')">Delete</button>
+      </form>
+    {% endif %}
+
+</article>

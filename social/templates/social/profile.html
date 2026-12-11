@@ -1,29 +1,73 @@
 {% extends "base.html" %}
 {% block title %}@{{ profile_user.username }} | Blog Social{% endblock %}
 {% block content %}
+
   <h1>@{{ profile_user.username }}</h1>
-  <p>{{ profile_user.display_name }}</p>
+
+  <p>{{ profile_user.at_name }}</p>
+
+  <p>{{ profile_user.email }}</p>
+
   {% if profile_user.bio %}
     <p>{{ profile_user.bio }}</p>
   {% endif %}
+
+  {% if not profile_user.bio %}
+    <p>No bio available.</p>
+  {% endif %}
+
   {% if user == profile_user %}
     <p><a href="{% url 'post_create' %}">New Post</a></p>
+    <p><a href="{% url 'profile_edit' username=profile_user.username %}">Edit Profile</a></p>
   {% endif %}
-  <h2>Posts</h2>
-  {% for post in posts %}
-    <article>
-      <h3><a href="{% url 'profile_post_detail' post.pk %}">{{ post.title }}</a></h3>
-      <p>{{ post.content|truncatewords:30 }}</p>
-      <small>{{ post.created_at }}</small>
-      {% if user == profile_user %}
-        <p><a href="{% url 'post_edit' post.pk %}">Edit</a></p>
-        <form method="post" action="{% url 'post_delete' post.pk %}">
-          {% csrf_token %}
-          <button type="submit" onclick="return confirm('Delete this post?')">Delete</button>
-        </form>
-      {% endif %}
-    </article>
-  {% empty %}
-    <p>No posts yet.</p>
-  {% endfor %}
+
+  <form method="get" action="{{ request.path }}" aria-label="Profile sections">
+    <table>
+      <tr>
+        <th>Posts</th>
+        <th>Comments</th>
+        <th>Liked posts</th>
+        <th>Saved posts</th>
+      </tr>
+      <tr>
+        <td>{{ posts.count }}</td>
+        <td>{{ comments.count }}</td>
+        <td>{{ liked_posts.count }}</td>
+        <td>{{ saved_posts.count }}</td>
+
+      </tr>
+      <tr>
+        <td>
+          <button type="submit" name="section" value="posts" aria-pressed="{% if active_section == 'posts' %}true{% else %}false{% endif %}"
+          >Posts</button>
+        </td>
+        <td>
+          <button type="submit" name="section" value="comments" aria-pressed="{% if active_section == 'comments' %}true{% else %}false{% endif %}"
+          >Comments</button>
+        </td>
+        <td>
+          <button type="submit" name="section" value="likes" aria-pressed="{% if active_section == 'likes' %}true{% else %}false{% endif %}"
+          >Liked</button>
+        </td>
+        <td>
+          <button type="submit" name="section" value="saves" aria-pressed="{% if active_section == 'saves' %}true{% else %}false{% endif %}"
+          >Saved</button>
+        </td>
+      </tr>
+    </table>
+  </form>
+
+  {% if active_section == "posts" %}
+    <h2>Posts</h2>
+    {% include "social/partials/_post_list.html" with posts=posts %}
+  {% elif active_section == "comments" %}
+    <h2>Comments</h2>
+    {% include "social/partials/_post_list.html" with posts=comments %}
+  {% elif active_section == "likes" %}
+    <h2>Liked posts</h2>
+    {% include "social/partials/_post_list.html" with posts=liked_posts %}
+  {% else %}
+    <h2>Saved posts</h2>
+    {% include "social/partials/_post_list.html" with posts=saved_posts %}
+  {% endif %}
 {% endblock %}

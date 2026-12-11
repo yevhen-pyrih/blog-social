@@ -1,18 +1,32 @@
 {% extends "base.html" %}
 {% block title %}{{ post.title }} | Blog Social{% endblock %}
 {% block content %}
-  <p><a href="{{ back_url }}">{{ back_label }}</a></p>
-  <article>
-    <h1>{{ post.title }}</h1>
-    <p><a href="{% url 'user_profile' post.user.username %}">@{{ post.user.username }}</a></p>
-    <p>{{ post.content|linebreaks }}</p>
-    <small>Posted {{ post.created_at }}</small>
-    {% if user == post.user %}
-      <p><a href="{% url 'post_edit' post.pk %}">Edit</a></p>
-      <form method="post" action="{% url 'post_delete' post.pk %}">
+
+  <p>
+    <a href="{{ back_url }}">{{ back_label }}</a>
+  </p>
+
+  {% include "social/partials/_post.html" with post=post %}
+
+  <section id="comments">
+    <h2>Comments</h2>
+
+    {% for reply in replies %}
+      {% include "social/partials/_post.html" with post=reply list=True %}
+
+    {% empty %}
+      <p>No comments yet.</p>
+    {% endfor %}
+
+    {% if user.is_authenticated %}
+      <form method="post" action="{% url 'comment_create' post.pk %}">
         {% csrf_token %}
-        <button type="submit" onclick="return confirm('Delete this post?')">Delete</button>
+        <input type="hidden" name="next" value="{{ request.get_full_path }}#comments">
+        {{ comment_form.as_p }}
+        <button type="submit">Comment</button>
       </form>
+    {% else %}
+      <a role="button" href="{% url 'login' %}">Log in to comment</a>
     {% endif %}
-  </article>
+  </section>
 {% endblock %}
